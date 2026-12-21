@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code Candy Effects</title>
+<meta name="claude:search" content="A dark showcase page with three CSS and canvas demos: an expanding hover menu bar, six hover button effects (ripple, scratch, grass, heat, lantern, helix) and an interactive anglerfish that follows the pointer. Looks like Code Candy short-form coding videos.">
+<style>
+:root{color-scheme:dark;--bg:#060a18;--fg:#fff;--muted:#8fa3c7;--card:#0e1328;--cyan:#00e5ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(1200px 500px at 50% -10%,#0b3a47,var(--bg) 60%);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+main{max-width:760px;margin:0 auto;padding:32px 18px 60px}
+h2{font-family:Impact,"Arial Narrow Bold",sans-serif;font-weight:900;letter-spacing:.02em;text-transform:uppercase;font-size:clamp(28px,7vw,46px);text-align:center;margin:56px 0 26px;text-shadow:0 0 22px rgba(255,255,255,.35)}
+h2:first-of-type{margin-top:10px}
+.scroll{overflow-x:auto;padding:6px}
+/* 1. expanding menu */
+.menu{display:flex;align-items:center;gap:10px;padding:14px 22px;width:max-content;margin:auto;border-radius:999px;background:linear-gradient(90deg,rgba(0,229,255,.28),rgba(255,255,255,.07));box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.menu-item{width:52px;height:52px;display:flex;align-items:center;gap:.75rem;overflow:hidden;border-radius:999px;padding:0 14px;color:var(--cyan);cursor:pointer;white-space:nowrap;
+ transition:width .45s cubic-bezier(.22,1,.36,1),background .3s ease,box-shadow .3s ease}
+.menu-item svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.menu-item:hover{width:160px;background:rgba(255,255,255,.12);box-shadow:0 0 28px rgba(0,229,255,.22)}
+.menu-item.active{background:#fff;color:#111}
+.menu-label{opacity:0;max-width:0;transform:translateX(-8px);color:#e8fbff;font-weight:600;font-size:18px;transition:opacity .25s ease,max-width .45s ease,transform .35s ease}
+.menu-item:hover .menu-label{opacity:1;max-width:100px;transform:translateX(0)}
+.menu-item.active .menu-label{color:#111}
+/* 2. buttons */
+.grid{display:grid;gap:18px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center}
+pre{margin:0;background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:14px;font:12px/1.5 ui-monospace,Consolas,monospace;color:#c9d6f5;overflow-x:auto}
+pre b{color:#c792ea;font-weight:600}
+.btn{position:relative;height:68px;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:800;letter-spacing:.08em;font-size:22px;user-select:none;touch-action:none;--x:-999px;--y:-999px}
+.btn canvas{position:absolute;inset:0;width:100%;height:100%}
+.btn span{position:relative;z-index:2;pointer-events:none}
+.ripple{background:linear-gradient(#17448a,#0a2a63);box-shadow:inset 0 0 0 2px #2f7fe0}
+.scratch{background:#0a1030;color:#fff;box-shadow:inset 0 0 0 1px #334}
+.scratch span{color:#0a1030;mix-blend-mode:normal}
+.grass{background:#04170a;box-shadow:inset 0 0 0 2px #1f8a3a}
+.heat{background:#0a0a0c;box-shadow:inset 0 0 0 1px #4a2a1a}
+.heat::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .3s;background:radial-gradient(circle 80px at var(--x) var(--y),#fff 0,#ffe94d 18%,#ff7a18 42%,#c2185b 65%,#2a1fa8 85%,transparent 100%)}
+.heat:hover::before{opacity:.95}
+.heat:hover span{mix-blend-mode:difference}
+.lantern{background:repeating-linear-gradient(90deg,#d9a566 0 22px,#b9803f 22px 24px,#e0b070 24px 46px);box-shadow:inset 0 0 0 2px #6b4a2a;color:#fff}
+.lantern::after{content:"";position:absolute;inset:0;background:radial-gradient(circle 90px at var(--x) var(--y),transparent 0,rgba(10,6,2,.55) 55%,rgba(10,6,2,.92) 100%);transition:background .2s}
+.lantern:not(:hover)::after{background:rgba(25,16,8,.78)}
+.helix{background:#07131c;box-shadow:inset 0 0 0 1px #1b4b5c}
+/* 3. angler */
+#sea{display:block;width:100%;height:440px;border-radius:18px;background:radial-gradient(600px 300px at 50% 0,#0a3a52,#02060e 70%);touch-action:none;cursor:none}
+.hint{text-align:center;color:var(--muted);font-size:14px;margin-top:10px}
+</style></head>
+<body><main>
+
+<h2>Expanding Hover Menu</h2>
+<div class="scroll"><nav class="menu">
+ <div class="menu-item"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span class="menu-label">Dashboard</span></div>
+ <div class="menu-item"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="menu-label">Files</span></div>
+ <div class="menu-item active"><svg viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg><span class="menu-label">Chat</span></div>
+ <div class="menu-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="menu-label">Settings</span></div>
+ <div class="menu-item"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg><span class="menu-label">Logout</span></div>
+</nav></div>
+
+<h2>Hover Button Effects</h2>
+<div class="grid">
+ <div class="row"><pre><b>.btn-ripple:hover</b> {
+  surface: wave(x, y);
+}</pre><div class="btn ripple" id="b-ripple"><span>RIPPLE</span></div></div>
+ <div class="row"><pre><b>.btn-scratch:hover</b> {
+  foil: erase(x, y);
+}</pre><div class="btn scratch" id="b-scratch"><span>SCRATCH</span></div></div>
+ <div class="row"><pre><b>.btn-grass:hover</b> {
+  blades: part(x);
+}</pre><div class="btn grass" id="b-grass"><span>GRASS</span></div></div>
+ <div class="row"><pre><b>.btn-heat:hover</b> {
+  filter: thermal();
+}</pre><div class="btn heat" id="b-heat"><span>HEAT</span></div></div>
+ <div class="row"><pre><b>.btn-lantern:hover</b> {
+  light: glow(x, y);
+}</pre><div class="btn lantern" id="b-lantern"><span>LANTERN</span></div></div>
+ <div class="row"><pre><b>.btn-dna:hover</b> {
+  strands: twist();
+}</pre><div class="btn helix" id="b-helix"><span>HELIX</span></div></div>
+</div>
+
+<h2>Interactive Angler</h2>
+<canvas id="sea"></canvas>
+<div class="hint">Move your pointer or finger. Click / tap to bite.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function cv(el){const c=document.createElement('canvas');el.prepend(c);const fit=()=>{c.width=el.clientWidth;c.height=el.clientHeight};fit();new ResizeObserver(fit).observe(el);return c}
+function pt(e,el){const b=el.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]}
+// light-follow vars (heat, lantern)
+['b-heat','b-lantern'].forEach(id=>{const el=$(id);el.addEventListener('pointermove',e=>{const[x,y]=pt(e,el);el.style.setProperty('--x',x+'px');el.style.setProperty('--y',y+'px')})});
+
+// ripple
+(()=>{const el=$('b-ripple'),c=cv(el),g=c.getContext('2d');let rs=[],last=0;
+el.addEventListener('pointermove',e=>{const t=performance.now();if(t-last>70){last=t;const[x,y]=pt(e,el);rs.push({x,y,r:2,a:.9})}});
+(function f(){g.clearRect(0,0,c.width,c.height);rs=rs.filter(r=>r.a>.02);rs.forEach(r=>{r.r+=2.2;r.a*=.95;g.strokeStyle=`rgba(160,210,255,${r.a})`;g.lineWidth=2;g.beginPath();g.arc(r.x,r.y,r.r,0,7);g.stroke()});requestAnimationFrame(f)})()})();
+
+// scratch
+(()=>{const el=$('b-scratch'),c=cv(el),g=c.getContext('2d');let tm;
+const foil=()=>{g.globalCompositeOperation='source-over';const l=g.createLinearGradient(0,0,c.width,c.height);l.addColorStop(0,'#c9ccd6');l.addColorStop(.3,'#fff');l.addColorStop(.5,'#9ea3b0');l.addColorStop(.75,'#f2f3f7');l.addColorStop(1,'#b8bcc8');g.fillStyle=l;g.fillRect(0,0,c.width,c.height)};
+foil();new ResizeObserver(foil).observe(el);
+el.querySelector('span').style.cssText='color:#7de3ff;z-index:0';c.style.zIndex=1;
+el.addEventListener('pointermove',e=>{const[x,y]=pt(e,el);g.globalCompositeOperation='destination-out';g.beginPath();g.arc(x,y,16,0,7);g.fill();clearTimeout(tm)});
+el.addEventListener('pointerleave',()=>{tm=setTimeout(foil,1200)})})();
+
+// grass
+(()=>{const el=$('b-grass'),c=cv(el),g=c.getContext('2d');let mx=-999,B=[];
+const mk=()=>{B=[];for(let x=4;x<c.width;x+=5)B.push({x:x+Math.random()*3,h:22+Math.random()*34,p:Math.random()*6,w:1.5+Math.random()*1.5,s:Math.random()})};
+mk();new ResizeObserver(mk).observe(el);
+el.addEventListener('pointermove',e=>mx=pt(e,el)[0]);el.addEventListener('pointerleave',()=>mx=-999);
+(function f(t){g.clearRect(0,0,c.width,c.height);B.forEach(b=>{let d=b.x-mx,push=Math.abs(d)<55?Math.sign(d)*(55-Math.abs(d))*.9:0;const sw=Math.sin(t/700+b.p)*4+push;
+g.strokeStyle=`hsl(${105+b.s*35},80%,${30+b.s*25}%)`;g.lineWidth=b.w;g.lineCap='round';g.beginPath();g.moveTo(b.x,c.height);g.quadraticCurveTo(b.x+sw*.3,c.height-b.h*.6,b.x+sw,c.height-b.h*(1-Math.abs(push)/160));g.stroke()});requestAnimationFrame(f)})(0)})();
+
+// helix
+(()=>{const el=$('b-helix'),c=cv(el),g=c.getContext('2d');let ph=0,sp=.02;
+el.addEventListener('pointerenter',()=>sp=.12);el.addEventListener('pointerleave',()=>sp=.02);
+(function f(){ph+=sp;const w=c.width,h=c.height,m=h/2;g.clearRect(0,0,w,h);
+for(let x=6;x<w;x+=9){const a=Math.sin(x/26+ph)*(h*.34),b=-a;g.strokeStyle='rgba(120,200,220,.25)';g.lineWidth=1;g.beginPath();g.moveTo(x,m+a);g.lineTo(x,m+b);g.stroke()}
+[[1,'#b05cff'],[-1,'#4fe3ff']].forEach(([s,col])=>{g.strokeStyle=col;g.lineWidth=3;g.shadowColor=col;g.shadowBlur=8;g.beginPath();for(let x=0;x<=w;x+=3){const y=m+s*Math.sin(x/26+ph)*(h*.34);x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();g.shadowBlur=0});
+requestAnimationFrame(f)})()})();
+
+// angler
+(()=>{const c=$('sea'),g=c.getContext('2d');let W,H,dpr=Math.min(devicePixelRatio||1,2);
+const fit=()=>{W=c.clientWidth;H=c.clientHeight;c.width=W*dpr;c.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0)};fit();addEventListener('resize',fit);
+const fish={x:W/2,y:H*.6,vx:0,vy:0,dir:1,tilt:0},ptr={x:W/2,y:H/2,vx:0,vy:0};let bite=0,last=null;
+const S=[];for(let i=0;i<16;i++)S.push({x:fish.x,y:fish.y-20-i*12});
+const bub=Array.from({length:40},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+.5,v:Math.random()*.4+.1}));
+const move=e=>{const b=c.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;if(last){ptr.vx=x-last[0];ptr.vy=y-last[1]}ptr.x=x;ptr.y=y;last=[x,y]};
+c.addEventListener('pointermove',move);c.addEventListener('pointerdown',e=>{move(e);bite=24});
+function draw(){
+ptr.vx*=.9;ptr.vy*=.9;
+const ps=Math.hypot(ptr.vx,ptr.vy),fast=Math.min(Math.max(ps-12,0)/20,1);
+const dx=ptr.x-fish.x,dy=ptr.y-fish.y,d=Math.hypot(dx,dy);
+fish.vx+=dx*.0035;fish.vy+=dy*.0035;fish.vx*=.92;fish.vy*=.92;
+fish.x+=fish.vx;fish.y+=fish.vy;
+if(Math.abs(fish.vx)>.3)fish.dir+=((fish.vx>0?1:-1)-fish.dir)*.15;
+fish.tilt+=((Math.max(-.5,Math.min(.5,fish.vy*.05)))-fish.tilt)*.1;
+if(d<40&&!bite&&ps>3)bite=24;
+if(bite>0)bite--;
+g.clearRect(0,0,W,H);
+bub.forEach(b=>{b.y-=b.v;if(b.y<0){b.y=H;b.x=Math.random()*W}g.fillStyle='rgba(120,220,255,.35)';g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.fill()});
+// stalk
+const hx=fish.x+fish.dir*16,hy=fish.y-20;S[0].x=hx;S[0].y=hy;
+const trail=Math.min(ps/6,1)*(34+ps*.22)*(1-fast*.55)*.3;
+for(let i=1;i<S.length;i++){const p=S[i],q=S[i-1];p.y-=.12;let ax=p.x-q.x,ay=p.y-q.y,l=Math.hypot(ax,ay)||1;const L=9+(i<8?3:0);p.x=q.x+ax/l*L;p.y=q.y+ay/l*L;p.x-=fish.vx*.05*i*.2}
+g.strokeStyle='rgba(190,235,255,.85)';g.lineWidth=1.4;g.beginPath();S.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();
+const e=S[S.length-1];
+const gl=g.createRadialGradient(e.x,e.y,0,e.x,e.y,90);gl.addColorStop(0,'rgba(120,235,255,.9)');gl.addColorStop(.12,'rgba(0,200,255,.55)');gl.addColorStop(1,'rgba(0,120,255,0)');
+g.fillStyle=gl;g.beginPath();g.arc(e.x,e.y,90,0,7);g.fill();g.fillStyle='#e8ffff';g.beginPath();g.arc(e.x,e.y,5,0,7);g.fill();
+// fish
+g.save();g.translate(fish.x,fish.y);g.scale(fish.dir,1);g.rotate(fish.tilt);
+const open=bite?Math.sin((1-bite/24)*Math.PI)*14:2;
+g.strokeStyle='#bfefff';g.fillStyle='rgba(6,20,34,.9)';g.lineWidth=1.6;g.lineJoin='round';g.shadowColor='#4fe3ff';g.shadowBlur=10;
+g.beginPath();g.moveTo(-26,0);g.lineTo(-52,-16+Math.sin(performance.now()/160)*3);g.lineTo(-48,0);g.lineTo(-52,16-Math.sin(performance.now()/160)*3);g.closePath();g.fill();g.stroke();
+g.beginPath();g.ellipse(0,-4,30,22,0,0,7);g.fill();g.stroke();
+g.beginPath();g.moveTo(26,-4);g.lineTo(40,-6-open*.4);g.lineTo(26,-18);g.stroke();
+g.beginPath();g.moveTo(22,6);g.lineTo(42,6+open);g.lineTo(30,18+open*.5);g.lineTo(10,16);g.closePath();g.fill();g.stroke();
+g.fillStyle='#bfefff';for(let i=0;i<5;i++){g.beginPath();g.moveTo(26-i*3.5,6+open*.15);g.lineTo(27-i*3.5,-1);g.lineTo(29-i*3.5,6);g.fill()}
+g.beginPath();g.arc(14,-12,3.5,0,7);g.fill();
+g.beginPath();g.moveTo(-6,-2);g.quadraticCurveTo(-14,16,-26,12);g.stroke();
+g.restore();
+requestAnimationFrame(draw)}
+draw()})();
+</script></body></html>
